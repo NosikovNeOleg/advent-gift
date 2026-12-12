@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16233f">
+<meta name="robots" content="noindex">
+<title>Ведьмин лес — приглашение</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Marck+Script&family=Cormorant+Garamond:wght@600;700&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  :root { --gold:#ecd9a0; --moss:#a6bd7c; --ink:#16233f; }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%; margin: 0; overflow: hidden; background: var(--ink);
+    overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+  }
+  body { font-family: 'Lora', Georgia, serif; color: #f4efe2; }
+
+  /* ---------- сцена под стеклом ---------- */
+  .scene { position: fixed; inset: 0; display: flex; }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      url(poster.png) center top / cover no-repeat,
+      linear-gradient(180deg, #e9b97a 0%, #6d7fa8 42%, #16233f 100%);
+  }
+  .bg::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,16,32,0) 30%, rgba(10,16,32,.9) 100%);
+  }
+  .poster { display: none; }
+
+  .content {
+    position: relative; margin-top: auto; width: 100%;
+    padding: 0 22px calc(22px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--gold); margin: 0 0 6px; opacity: .9;
+  }
+  h1 {
+    margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700;
+    font-size: clamp(42px, 12vw, 70px); line-height: 1; text-transform: uppercase; letter-spacing: .02em;
+    background: linear-gradient(180deg, #f6ebc0 0%, var(--moss) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,.55));
+  }
+  .sub { margin: 6px 0 0; font-style: italic; font-size: 13px; color: #d9d3c2; opacity: .85; }
+  .lead { font-family: 'Marck Script', cursive; font-size: clamp(28px, 8vw, 38px); margin: 14px 0 12px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+
+  .ticket {
+    display: inline-block; min-width: min(100%, 340px); text-align: left;
+    background: rgba(14, 22, 42, .58); border: 1px solid rgba(236,217,160,.35);
+    border-radius: 18px; padding: 14px 20px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .date { display: flex; align-items: center; gap: 14px; }
+  .num { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 62px; line-height: .9; color: var(--gold); }
+  .mon { font-size: 20px; line-height: 1.15; }
+  .mon small { display: block; font-size: 13px; opacity: .75; font-style: italic; }
+  .rows { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed rgba(236,217,160,.4); display: grid; gap: 6px; }
+  .rows div { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
+  .rows dt { opacity: .65; }
+  .rows dd { margin: 0; text-align: right; }
+  .rows:empty, .rows.hidden { display: none; }
+  .note { margin: 10px 0 0; font-size: 13px; font-style: italic; opacity: .85; }
+
+  .yes {
+    margin-top: 14px; font: inherit; font-weight: 600; font-size: 16px; color: #1a2a1c;
+    background: linear-gradient(180deg, #f3e4b0, #c9b575); border: 0; border-radius: 999px;
+    padding: 12px 28px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    transition: transform .15s;
+  }
+  .yes:active { transform: scale(.96); }
+  .revealed .yes:not(:disabled) { animation: pulse 2.2s ease-in-out infinite; }
+  .yes:disabled { background: transparent; color: var(--gold); box-shadow: none; cursor: default; font-family: 'Marck Script', cursive; font-size: 26px; font-weight: 400; }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+
+  /* ---------- стекло ---------- */
+  #frost {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5;
+    touch-action: none; cursor: crosshair; transition: opacity 1.4s ease;
+  }
+  #frost.gone { opacity: 0; pointer-events: none; }
+
+  .hint {
+    position: fixed; z-index: 6; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none;
+    color: #1d2f52; text-shadow: 0 0 14px rgba(255,255,255,.9), 0 0 4px rgba(255,255,255,.8);
+    transition: opacity .6s; padding: 0 24px;
+  }
+  .hint.off { opacity: 0; }
+  .hint .small { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; margin-bottom: 8px; opacity: .8; }
+  .hint .big { font-family: 'Marck Script', cursive; font-size: clamp(40px, 11vw, 58px); line-height: 1.05; }
+  .hint .tip { margin-top: 8px; font-style: italic; font-size: 15px; opacity: .85; }
+  .ring {
+    width: 58px; height: 58px; margin: 22px auto 0; border-radius: 50%;
+    border: 2px solid rgba(29,47,82,.55); background: rgba(255,255,255,.35);
+    animation: swipe 2.4s ease-in-out infinite;
+  }
+  @keyframes swipe {
+    0%, 100% { transform: translate(-55px, 8px); }
+    50% { transform: translate(55px, -8px); }
+  }
+  .skip {
+    position: fixed; z-index: 7; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    font: inherit; font-size: 13px; color: #1d2f52; background: rgba(255,255,255,.55); border: 0; border-radius: 999px;
+    padding: 8px 16px; opacity: 0; pointer-events: none; transition: opacity .6s;
+  }
+  .skip.show { opacity: 1; pointer-events: auto; }
+
+  .yes.bye { opacity: 0; transform: scale(.85); transition: opacity .45s, transform .45s; pointer-events: none; animation: none !important; }
+  .yes.hid { visibility: hidden; }
+  #fw { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; }
+
+  /* ---------- снег после reveal ---------- */
+  .snow { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+  .snow i {
+    position: absolute; top: -12px; border-radius: 50%; background: #fff;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translate(var(--dx), 108vh); }
+  }
+
+  /* ---------- большой экран ---------- */
+  @media (min-width: 820px) {
+    .bg { filter: blur(26px) brightness(.55); transform: scale(1.15); }
+    .bg::after { display: none; }
+    .scene { align-items: center; justify-content: center; gap: 6vw; padding: 4vh 5vw; }
+    .poster {
+      display: block; height: 88vh; max-height: 900px; aspect-ratio: 2 / 3; object-fit: cover;
+      border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.6);
+    }
+    .content { margin: 0; width: auto; max-width: 480px; padding: 0; text-align: left; }
+    h1 { font-size: 78px; }
+    .lead { font-size: 44px; }
+    .ticket { min-width: 380px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring, .revealed .yes { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="bg"></div>
+  <img class="poster" src="poster.png" alt="Постер мультфильма «Ведьмин лес»">
+  <main class="content">
+    <p class="eyebrow">Тебе приглашение</p>
+    <h1>Ведьмин лес</h1>
+    <p class="sub">от создателей «Коралины в Стране Кошмаров»</p>
+    <p class="lead">Пойдёшь со мной в кино?</p>
+
+    <div class="ticket">
+      <div class="date">
+        <span class="num">14</span>
+        <span class="mon">декабря<small>понедельник</small></span>
+      </div>
+      <dl class="rows" id="rows">
+        <div id="rowTime"><dt>Время</dt><dd id="valTime"></dd></div>
+        <div id="rowPlace"><dt>Место</dt><dd id="valPlace"></dd></div>
+      </dl>
+    </div>
+    <p class="note" id="note"></p>
+    <button class="yes" id="yes" type="button">Конечно, идём!</button>
+  </main>
+</div>
+
+<div class="snow" id="snow"></div>
+<canvas id="fw"></canvas>
+
+<canvas id="frost"></canvas>
+<div class="hint" id="hint">
+  <div class="small">Сюрприз на 14 декабря</div>
+  <div class="big">Протри стекло</div>
+  <div class="tip">и узнаешь, куда мы идём</div>
+  <div class="ring"></div>
+</div>
+<button class="skip" id="skip" type="button">Не получается? Нажми сюда</button>
+
+<script>
+(() => {
+  /* ======= ЗАПОЛНИ ПОД СЕБЯ (пустое — скрывается) ======= */
+  const CONFIG = {
+    time:  '',   // например '19:30'
+    place: '',   // например 'Кинотеатр «Мир», зал 3'
+    note:  ''    // например 'Попкорн за мной'
+  };
+  /* ===================================================== */
+
+  const $ = id => document.getElementById(id);
+  const cv = $('frost'), ctx = cv.getContext('2d');
+  const hint = $('hint'), skip = $('skip');
+
+  // конфиг -> DOM
+  $('valTime').textContent = CONFIG.time;  if (!CONFIG.time)  $('rowTime').remove();
+  $('valPlace').textContent = CONFIG.place; if (!CONFIG.place) $('rowPlace').remove();
+  if (!CONFIG.time && !CONFIG.place) $('rows').classList.add('hidden');
+  $('note').textContent = CONFIG.note;     if (!CONFIG.note)  $('note').remove();
+
+  // если постера нет — прячем карточку на десктопе
+  document.querySelector('.poster').addEventListener('error', e => e.target.remove());
+
+  let W = 0, H = 0, dpr = 1, R = 50;
+  let done = false, started = false, wiped = 0;
+  const CELL = 20; let cols = 0, rowsN = 0, grid = null, total = 0;
+
+  const img = new Image();
+  img.onload = img.onerror = () => { build(); };
+  img.src = 'poster.png';
+
+  function coverDraw(c, im, w, h) {
+    const s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+    const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+    c.drawImage(im, (w - dw) / 2, 0, dw, dh);
+  }
+
+  function build() {
+    const nw = innerWidth;
+    if (started && nw === W) return;          // адресная строка мобильного — не сбрасываем
+    W = nw; H = innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    R = Math.max(34, Math.min(70, Math.min(W, H) * 0.095));
+    cols = Math.ceil(W / CELL); rowsN = Math.ceil(H / CELL);
+    grid = new Uint8Array(cols * rowsN); total = cols * rowsN; wiped = 0;
+    started = false;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    const cw = cv.width, ch = cv.height;
+
+    // 1. размытая «картинка за стеклом»
+    if (img.complete && img.naturalWidth) {
+      const a = document.createElement('canvas');
+      a.width = Math.max(12, Math.round(cw / 10)); a.height = Math.max(12, Math.round(ch / 10));
+      const ac = a.getContext('2d'); ac.imageSmoothingQuality = 'high';
+      coverDraw(ac, img, a.width, a.height);
+      const b = document.createElement('canvas');
+      b.width = Math.max(8, Math.round(cw / 30)); b.height = Math.max(8, Math.round(ch / 30));
+      const bc = b.getContext('2d'); bc.imageSmoothingQuality = 'high';
+      bc.drawImage(a, 0, 0, b.width, b.height);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(b, 0, 0, cw, ch);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, ch);
+      g.addColorStop(0, '#e9b97a'); g.addColorStop(.45, '#6d7fa8'); g.addColorStop(1, '#16233f');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+    }
+
+    // 2. белёсая дымка
+    ctx.fillStyle = 'rgba(224,236,247,.62)'; ctx.fillRect(0, 0, cw, ch);
+    const v = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * .2, cw / 2, ch / 2, Math.max(cw, ch) * .75);
+    v.addColorStop(0, 'rgba(255,255,255,0)'); v.addColorStop(1, 'rgba(255,255,255,.4)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, cw, ch);
+
+    // 3. зерно
+    const n = document.createElement('canvas'); n.width = n.height = 160;
+    const nc = n.getContext('2d'), id = nc.createImageData(160, 160);
+    for (let i = 0; i < id.data.length; i += 4) {
+      id.data[i] = id.data[i + 1] = id.data[i + 2] = 255; id.data[i + 3] = Math.random() * 46;
+    }
+    nc.putImageData(id, 0, 0);
+    ctx.fillStyle = ctx.createPattern(n, 'repeat'); ctx.fillRect(0, 0, cw, ch);
+
+    // 4. капли конденсата
+    const count = Math.round(W * H / 5200);
+    for (let i = 0; i < count; i++) {
+      const x = Math.random() * cw, y = Math.random() * ch;
+      const r = (1 + Math.pow(Math.random(), 3) * 6) * dpr;
+      const g = ctx.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,.8)');
+      g.addColorStop(.6, 'rgba(255,255,255,.2)');
+      g.addColorStop(1, 'rgba(110,140,185,.3)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    }
+    // 5. несколько подтёков
+    ctx.lineCap = 'round';
+    for (let i = 0; i < Math.round(W / 60); i++) {
+      const x = Math.random() * cw, y = Math.random() * ch * .7, len = (40 + Math.random() * 160) * dpr;
+      ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = (1 + Math.random() * 2) * dpr;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - .5) * 8 * dpr, y + len); ctx.stroke();
+    }
+  }
+
+  function mark(x, y) {
+    const rr = R * .62;
+    const c0 = Math.max(0, Math.floor((x - rr) / CELL)), c1 = Math.min(cols - 1, Math.floor((x + rr) / CELL));
+    const r0 = Math.max(0, Math.floor((y - rr) / CELL)), r1 = Math.min(rowsN - 1, Math.floor((y + rr) / CELL));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const i = r * cols + c;
+      if (grid[i]) continue;
+      const dx = (c + .5) * CELL - x, dy = (r + .5) * CELL - y;
+      if (dx * dx + dy * dy <= rr * rr) { grid[i] = 1; wiped++; }
+    }
+  }
+
+  function stamp(x, y) {
+    const px = x * dpr, py = y * dpr, r = R * dpr;
+    const g = ctx.createRadialGradient(px, py, r * .3, px, py, r);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.2832); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    mark(x, y);
+  }
+
+  let last = null, down = false;
+  function move(e) {
+    if (done) return;
+    const rect = cv.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    if (!started) { started = true; hint.classList.add('off'); }
+    if (last) {
+      const dx = x - last.x, dy = y - last.y, dist = Math.hypot(dx, dy), step = R * .28;
+      const n = Math.max(1, Math.ceil(dist / step));
+      for (let i = 1; i <= n; i++) stamp(last.x + dx * i / n, last.y + dy * i / n);
+    } else stamp(x, y);
+    last = { x, y };
+    if (wiped / total > 0.52) finish();
+  }
+
+  cv.addEventListener('pointerdown', e => { down = true; last = null; try { cv.setPointerCapture(e.pointerId); } catch (_) {} move(e); });
+  cv.addEventListener('pointermove', e => { if (down || e.pointerType === 'mouse') move(e); });
+  const up = () => { down = false; last = null; };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { last = null; });
+
+  addEventListener('resize', () => { if (!done) build(); });
+
+  /* ---------- финал ---------- */
+  function finish() {
+    if (done) return;
+    done = true;
+    hint.classList.add('off'); skip.classList.remove('show');
+    cv.classList.add('gone');
+    document.body.classList.add('revealed');
+    setTimeout(() => { cv.style.display = 'none'; }, 1500);
+    snow(36);
+  }
+  setTimeout(() => { if (!done) skip.classList.add('show'); }, 10000);
+  skip.addEventListener('click', finish);
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function snow(n) {
+    if (reduce) return;
+    const box = $('snow');
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('i'), s = 2 + Math.random() * 5;
+      f.style.cssText =
+        `left:${Math.random() * 100}%;width:${s}px;height:${s}px;opacity:${.35 + Math.random() * .55};` +
+        `--dx:${(Math.random() - .5) * 120}px;animation-duration:${6 + Math.random() * 7}s;animation-delay:${Math.random() * 3}s`;
+      box.appendChild(f);
+      setTimeout(() => f.remove(), 17000);
+    }
+  }
+
+  /* ---------- фейерверки ---------- */
+  const fw = $('fw'), fx = fw.getContext('2d');
+  let parts = [], pending = 0, raf = 0, fdpr = 1;
+  const COLORS = ['#f6e7a8', '#ffffff', '#a6bd7c', '#ffb3c1', '#9ecbff'];
+  function fwSize() {
+    fdpr = Math.min(window.devicePixelRatio || 1, 2);
+    fw.width = Math.round(innerWidth * fdpr); fw.height = Math.round(innerHeight * fdpr);
+  }
+  function burst(x, y) {
+    const col = COLORS[(Math.random() * COLORS.length) | 0], n = 26;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.2832 + Math.random() * .2, v = 1.6 + Math.random() * 2.2;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col, r: 1.2 + Math.random() * 1.4 });
+    }
+  }
+  function tick() {
+    fx.setTransform(1, 0, 0, 1, 0, 0);
+    fx.globalCompositeOperation = 'destination-out';
+    fx.fillStyle = 'rgba(0,0,0,.22)'; fx.fillRect(0, 0, fw.width, fw.height);
+    fx.globalCompositeOperation = 'lighter';
+    fx.setTransform(fdpr, 0, 0, fdpr, 0, 0);
+    parts = parts.filter(p => p.life > 0);
+    for (const p of parts) {
+      p.vx *= .985; p.vy = p.vy * .985 + .045;
+      p.x += p.vx; p.y += p.vy; p.life -= .014;
+      fx.globalAlpha = Math.max(p.life, 0);
+      fx.fillStyle = p.col;
+      fx.beginPath(); fx.arc(p.x, p.y, p.r, 0, 6.2832); fx.fill();
+    }
+    fx.globalAlpha = 1;
+    if (parts.length || pending) raf = requestAnimationFrame(tick);
+    else { raf = 0; fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, fw.width, fw.height); }
+  }
+  function fireworks() {
+    if (reduce) return;
+    fwSize();
+    const total = 7;
+    for (let i = 0; i < total; i++) {
+      pending++;
+      setTimeout(() => {
+        burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .4));
+        pending--;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }, 150 + i * 420 + Math.random() * 200);
+    }
+  }
+
+  $('yes').addEventListener('click', e => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    b.classList.add('bye');
+    setTimeout(() => b.classList.add('hid'), 480);   // место под кнопку сохраняется, вёрстка не прыгает
+    fireworks();
+    snow(30);
+  });
+})();
+</script>
+</body>
+</html>
